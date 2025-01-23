@@ -1,6 +1,5 @@
 #!/bin/bash
 
-
 # Don't allow outgoing traffic to port 25, 465 and 587 (SMTP),
 # to avoid this server from being marked as spam/malware.
 sudo iptables -A OUTPUT -p tcp --dport 25 -j REJECT
@@ -21,6 +20,5 @@ nohup ./repair-permissions.sh >/dev/null 2>&1 </dev/null & disown
 
 # Start the webserver
 nohup ./restart.sh >/dev/null 2>&1 </dev/null & disown
-
 
 #nohup bash -c "sleep $((4 * 3600)) ; /sbin/reboot" >/dev/null 2>&1 </dev/null & disown

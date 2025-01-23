@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 [ "$INPUT_FILES_DIR" == "" ] && {
     echo "INPUT_FILES_DIR is not set." 1>&2
     exit 1

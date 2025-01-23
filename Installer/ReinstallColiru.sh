@@ -7,20 +7,17 @@
 # When running this script for a second time then it 
 # should only reinstall the parts that are missing or
 # damaged.
-
-
 set -e
 set -x
 
-
 # Remote setuid root from programs
 #chmod -s /bin/fusermount
-chmod -s /usr/bin/newgrp
-chmod -s /usr/bin/gpasswd
-chmod -s /usr/bin/mtr
-chmod -s /bin/ping
+# SEHE chmod -s /usr/bin/newgrp
+# SEHE chmod -s /usr/bin/gpasswd
+# SEHE chmod -s /usr/bin/mtr
+# SEHE chmod -s /bin/ping
 #chmod -s /usr/bin/sudoedit
-chmod -s /usr/bin/at
+# SEHE chmod -s /usr/bin/at
 #chmod -s /usr/bin/chsh
 #chmod -s /usr/bin/chfn
 #chmod -s /usr/bin/sudo
@@ -28,49 +25,23 @@ chmod -s /usr/bin/at
 #chmod -s /usr/sbin/uuidd
 #chmod -s /usr/sbin/pppd
 
-
-
-
-# Install g++-4.8 and related things.
-# TODO: This is a mess and needs to be cleaned up.
-type 'g++-4.8' || { \
-	apt-get install -y python-software-properties
-	add-apt-repository ppa:ubuntu-toolchain-r/test
-	apt-get update
-	apt-get upgrade
-	apt-get install g++-4.7 g++-4.8 libstdc++-4.8-dev
-    ln -fs /usr/bin/g++-4.8 /usr/bin/g++
-}
-
-
-
-# Install dchroot and debootstrap
-# TODO: I don't remember if this was needed to run coliru.
-#       This should either be cleaned up or moved a better place.
-apt-get install -y dchroot debootstrap
-
-
 # Install ruby and rubygems.
 # TODO: This is a mess.
-apt-get install -y libcap2-bin ruby-dev rubygems lsof rsync subversion
-gem install sinatra shotgun popen4 json sinatra-cross_origin --no-ri --no-rdoc
-
+#apt-get install -y libcap2-bin ruby-dev rubygems lsof rsync subversion
+#gem install sinatra shotgun popen4 json sinatra-cross_origin --no-ri --no-rdoc
 
 # Enable required capabilities for the webserver user.
 
 # Allow ruby to bind to port 80
-setcap 'cap_net_bind_service=+ep' /usr/bin/ruby1.8 || true
+setcap 'cap_net_bind_service=+ep' "$(which ruby)"
 
 # Allow bash and chroot to run the chroot command
 setcap 'cap_sys_chroot=+ep' /bin/bash
 setcap 'cap_sys_chroot=+ep' /usr/sbin/chroot
 
-
 # Allow kill and pkill to kill without root priviliges.
 setcap 'cap_kill=+ep' /bin/kill
 setcap 'cap_kill=+ep' /usr/bin/pgrep
-
-
 
 # Create users and groups.
 # TODO: The user ids should not be hardcoded because that
@@ -80,9 +51,7 @@ useradd -g coliru -u 2000 coliru-launcher || echo "User coliru-launcher already 
 useradd -g coliru -u 2001 webserver || echo "User webserver already exists. Continuing."
 useradd -g coliru -u 2002 sandbox || echo "User sandbox already exists. Continuing."
 
-
 # SECURITY SETTINGS
-
 # sandbox user can not access the network
 iptables -A OUTPUT -m owner --uid-owner sandbox -j DROP
 
@@ -95,7 +64,7 @@ if [ "$LIMITS_ALREADY_SET" == "0" ] ; then
     webserver soft nproc 20
     webserver hard nproc 20
 
-    sandbox sort nproc 10
+    sandbox soft nproc 10
     sandbox hard nproc 10
 
     sandbox hard cpu   1
@@ -104,11 +73,9 @@ if [ "$LIMITS_ALREADY_SET" == "0" ] ; then
     " >> /etc/security/limits.conf
 fi
 
-
 # Disable the annoying Whoopsie report crashes and stop the whoopsie service
-sed -i "s/\(report_crashes=\).*/\1false/" /etc/default/whoopsie
-sudo service whoopsie stop || echo "whoopsie was already stopped."
-
+# SEHE sed -i "s/\(report_crashes=\).*/\1false/" /etc/default/whoopsie
+# SEHE sudo service whoopsie stop || echo "whoopsie was already stopped."
 
 # Set up the chroot directory
 ./RebuildChroot.sh
@@ -117,7 +84,11 @@ echo "TODO: Add this line to visudo"
 echo " * Add this line to visudo"
 echo "   webserver  ALL=(sandbox) NOPASSWD: ALL"
 echo " * Set COLIRU_URL and COLIRU_PORT"
-
+if [ ! -f "/etc/sudoers.d/coliru.conf" ]; then
+        cat > /etc/sudoers.d/coliru.conf << SUDOERS
+webserver  ALL=(sandbox) NOPASSWD: ALL
+SUDOERS
+fi
 
 # TODO: Install wheels
 #apt-get install mercurial

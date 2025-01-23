@@ -1,9 +1,11 @@
 #!/bin/bash
-cd $(dirname $0)
+set -e -u
+cd "$(dirname $0)"
+source coliru_env.source
 printf "THIS IS COLIRU\n\n"
 
 get_timestamp_files() {
-    find /var/chroot/Archive2 -name timestamp
+    find "{COLIRU_ARCHIVE2}" -name timestamp
 }
 
 get_entries_by_date() {

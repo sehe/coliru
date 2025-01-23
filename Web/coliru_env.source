@@ -1,7 +1,8 @@
-export CHROOT=/var/chroot
-export COLIRU_URL=${COLIRU_URL:-'stacked-crooked.com'}
-export COLIRU_PORT=${COLIRU_PORT:-"80"}
-export COLIRU_ARCHIVE=${COLIRU_ARCHIVE:-"/Archive"}
-export COLIRU_ARCHIVE2=${COLIRU_ARCHIVE2:-"/Archive2"}
-export COLIRU_COMPILE_ARCHIVE=${COLIRU_COMPILE_ARCHIVE:-"$(pwd)/../CompileArchive"}
-export COLIRU_DEFAULT_TIMEOUT=20
+export DEVROOT="$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)"
+export CHROOT=${CHROOT:-"${DEVROOT}/chroot"}
+export COLIRU_URL=${COLIRU_URL:-'coliru.localhost'}
+export COLIRU_PORT=${COLIRU_PORT:-"7878"}
+export COLIRU_ARCHIVE=${COLIRU_ARCHIVE:-"${DEVROOT}/Archive"}
+export COLIRU_ARCHIVE2=${COLIRU_ARCHIVE2:-"${DEVROOT}/Archive2"}
+export COLIRU_COMPILE_ARCHIVE=${COLIRU_COMPILE_ARCHIVE:-"${DEVROOT}/../CompileArchive"}
+export COLIRU_DEFAULT_TIMEOUT=${COLIRU_DEFAULT_TIMEOUT:-20}

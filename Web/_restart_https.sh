@@ -5,7 +5,6 @@
 cp /etc/letsencrypt/live/stacked-crooked.com/fullchain.pem .
 cp /etc/letsencrypt/live/stacked-crooked.com/privkey.pem . 
 
-
 # Start the webserver
 for i in {1..10} ; do 
     for i in {1..10} ; do
